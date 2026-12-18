@@ -1,0 +1,7 @@
+/* pixel header icons */
+header button.hib{width:auto!important;height:40px;padding:0 10px 0 6px!important;gap:6px;flex-direction:row!important}
+header button.hib svg,header button.hmenu svg{image-rendering:pixelated;flex-shrink:0}
+header button.hib .hl{font-size:17px;color:var(--ink);line-height:1}
+header button.hib .hk{position:static!important;font-size:12px!important;color:#ffe08a!important;border:1px solid #6b5535;padding:1px 3px;line-height:12px!important;margin-left:2px}
+header button.hib:hover .hl{color:#fff}
+@media (max-width:1250px){header button.hib .hl{display:none}header button.hib{padding:0 6px!important}}
