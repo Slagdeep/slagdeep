@@ -1030,7 +1030,7 @@ function drawModIcons(){
   for(const k of e.mods){modGlyph(C,k,x,y);x+=13}}}
 
 // ===== Tester tools: menu, key rebinding, volume, report, version, save safety =====
-const VER='0.8.6-alpha',VERDATE='2026-12-18';
+const VER='0.8.7-alpha',VERDATE='2026-12-18';
 const ERRLOG=[];
 addEventListener('error',e=>{ERRLOG.push((e.message||'error')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));if(ERRLOG.length>20)ERRLOG.shift()});
 addEventListener('unhandledrejection',e=>{ERRLOG.push('promise: '+String(e.reason&&e.reason.message||e.reason));if(ERRLOG.length>20)ERRLOG.shift()});
@@ -1638,6 +1638,38 @@ function reportIssue(){const note=(ui.rpNote||'').trim();
  let rep=buildReport();if(rep.length>5500)rep=rep.slice(0,5500)+'\n…(cut)';
  const body='**What happened**\n'+(note||'(write here)')+'\n\n<details><summary>Game details (added automatically)</summary>\n\n```\n'+rep+'\n```\n</details>\n';
  window.open(ISSUE_URL+'?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body),'_blank','noopener')}
+
+
+// ===== Stairs: a stone-rimmed stairwell with steps going down into the dark =====
+function drawStairs(o,s,t){const x0=o.x-40,y0=o.y-40,S=80,hv=hover&&hover.o===o;
+ const vc=(o.var&&VAR[o.var]&&VAR[o.var].col)||'#e8b54a';
+ const q=(x,y,d)=>{const p=toS(x,y);return [p.x,p.y+d]};
+ const poly=(pts,f)=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fillStyle=f;ctx.fill()};
+ // rim (flat stone frame on the floor)
+ const R=10;poly([q(x0-R,y0-R,0),q(x0+S+R,y0-R,0),q(x0+S+R,y0+S+R,0),q(x0-R,y0+S+R,0)],'#14100d');
+ poly([q(x0-R+2,y0-R+2,0),q(x0+S+R-2,y0-R+2,0),q(x0+S+R-2,y0+S+R-2,0),q(x0-R+2,y0+S+R-2,0)],'#74685a');
+ poly([q(x0-R+2,y0-R+2,0),q(x0+S+R-2,y0-R+2,0),q(x0+S,y0,0),q(x0,y0,0)],'#8a7c6a');
+ // look down the opening
+ ctx.save();const op=[q(x0,y0,0),q(x0+S,y0,0),q(x0+S,y0+S,0),q(x0,y0+S,0)];
+ ctx.beginPath();ctx.moveTo(op[0][0],op[0][1]);for(const p of op.slice(1))ctx.lineTo(p[0],p[1]);ctx.closePath();ctx.clip();
+ poly(op.map(p=>[p[0],p[1]+60]).concat([]),'#050404');ctx.fillStyle='#050404';ctx.fillRect(Math.min(...op.map(p=>p[0]))-2,Math.min(...op.map(p=>p[1]))-2,200,200);
+ // far walls of the shaft
+ poly([q(x0,y0,0),q(x0+S,y0,0),q(x0+S,y0,40),q(x0,y0,40)],'#2b231d');
+ poly([q(x0,y0,0),q(x0,y0+S,0),q(x0,y0+S,40),q(x0,y0,40)],'#211b16');
+ // steps descending toward +x, each lower and darker
+ const N=5,w=S/N,dz=8;
+ for(let i=0;i<N;i++){const k=1-i/N,d0=i*dz,d1=(i+1)*dz,xa=x0+i*w,xb=xa+w;
+  poly([q(xa,y0,d0),q(xa,y0+S,d0),q(xa,y0+S,d1),q(xa,y0,d1)],`rgb(${Math.round(20+50*k)},${Math.round(16+42*k)},${Math.round(13+34*k)})`);
+  poly([q(xa,y0,d1),q(xb,y0,d1),q(xb,y0+S,d1),q(xa,y0+S,d1)],`rgb(${Math.round(34+100*k)},${Math.round(28+84*k)},${Math.round(22+66*k)})`);
+  poly([q(xa,y0,d1),q(xa+2,y0,d1),q(xa+2,y0+S,d1),q(xa,y0+S,d1)],`rgba(255,230,190,${.25*k})`)}
+ // warm glow rising from below
+ const gl=.22+Math.sin(t*2.2)*.07+(hv?.18:0),c0=q(x0+S,y0+S/2,N*dz);const g=ctx.createRadialGradient(c0[0],c0[1],2,c0[0],c0[1],60);g.addColorStop(0,`rgba(255,140,50,${gl})`);g.addColorStop(1,'rgba(255,140,50,0)');ctx.fillStyle=g;ctx.fillRect(c0[0]-70,c0[1]-70,140,140);
+ ctx.restore();
+ // outline on hover, or in the floor variant's colour
+ if(hv||o.var&&o.var!=='plain'){ctx.save();ctx.strokeStyle=hv?'#ffe6a0':vc;ctx.globalAlpha=hv?.95:.5+Math.sin(t*3)*.2;ctx.lineWidth=hv?2.5:2;const r=[q(x0-R,y0-R,0),q(x0+S+R,y0-R,0),q(x0+S+R,y0+S+R,0),q(x0-R,y0+S+R,0)];ctx.beginPath();ctx.moveTo(r[0][0],r[0][1]);for(const p of r.slice(1))ctx.lineTo(p[0],p[1]);ctx.closePath();ctx.stroke();ctx.restore()}
+ // small down arrow over the stairwell
+ const ay=s.y-34+Math.sin(t*2.5)*3;ctx.save();ctx.fillStyle=o.locked?'#8a3a2a':vc;ctx.globalAlpha=o.locked?.55:.9;ctx.strokeStyle='#120c08';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(s.x-6,ay-7);ctx.lineTo(s.x+6,ay-7);ctx.lineTo(s.x+6,ay);ctx.lineTo(s.x+11,ay);ctx.lineTo(s.x,ay+10);ctx.lineTo(s.x-11,ay);ctx.lineTo(s.x-6,ay);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}
 
 // ================= audio =================
 let AC=null,sound=true,noiseBuf=null;
@@ -2903,7 +2935,7 @@ function drawObj(o){
  const s=toS(o.x,o.y),t=performance.now()/1000;
  if(o.k!=='crack'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(s.x,s.y,22,11,0,0,7);ctx.fill()}
  if(o.k==='stairs'){
-  ctx.save();iso(ctx);ctx.fillStyle='#0a0808';ctx.fillRect(o.x-40,o.y-40,80,80);for(let i=0;i<4;i++){ctx.fillStyle=`rgb(${60-i*12},${50-i*10},${44-i*9})`;ctx.fillRect(o.x-40+i*10,o.y-40,80-i*10,16)}ctx.strokeStyle=`rgba(255,200,90,${.5+Math.sin(t*3)*.3})`;ctx.lineWidth=3;ctx.strokeRect(o.x-40,o.y-40,80,80);ctx.restore();
+  drawStairs(o,s,t);
  }else if(o.k==='portal'){
   ctx.save();ctx.translate(s.x,s.y-40);const g=ctx.createRadialGradient(0,0,4,0,0,34);g.addColorStop(0,'#e6f3ff');g.addColorStop(.5,'#4f8fff');g.addColorStop(1,'rgba(40,60,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,24+Math.sin(t*4)*2,38,0,0,7);ctx.fill();ctx.strokeStyle='rgba(180,210,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,22,36,0,t%6.28,(t%6.28)+4);ctx.stroke();ctx.restore();
  }else if(o.k==='wp'){
@@ -2937,7 +2969,7 @@ function drawObj(o){
   humanoid(s.x+6,s.y-6,{sc:1,flip:true,walk:0,skin:'#c9a07a',legs:'#2a3a4a',body:'#2a5a6a',belt:'#d4af37',head:'plain',wa:.6});
   ctx.fillStyle='#b23a2e';ctx.fillRect(s.x-30,s.y-36,10,10);ctx.fillStyle='#d4af37';ctx.beginPath();ctx.arc(s.x-14,s.y-30,5,0,7);ctx.fill();
  }
- if(hover&&hover.o===o||(o.k!=='stairs'&&o.k!=='crack')){ctx.font='700 14px "CookedPx"';ctx.textAlign='center';ctx.fillStyle=hover&&hover.o===o?'#fff':'#e8b54a';ctx.fillText(o.n,s.x,s.y-(o.k==='vendor'?72:o.k==='wp'?76:o.k==='portal'?84:o.k==='side'||o.k==='sideexit'?86:56))}
+ if(hover&&hover.o===o&&o.k!=='stairs'||(o.k!=='stairs'&&o.k!=='crack')){ctx.font='700 14px "CookedPx"';ctx.textAlign='center';ctx.fillStyle=hover&&hover.o===o?'#fff':'#e8b54a';ctx.fillText(o.n,s.x,s.y-(o.k==='vendor'?72:o.k==='wp'?76:o.k==='portal'?84:o.k==='side'||o.k==='sideexit'?86:56))}
  if(o.k==='stairs'&&!(o.locked&&Math.hypot(P.x-o.x,P.y-o.y)>170)){ctx.font='700 14px "CookedPx"';ctx.textAlign='center';ctx.fillStyle=hover&&hover.o===o?'#fff':(o.var&&VAR[o.var].col)||'#e8b54a';ctx.fillText(o.n,s.x,s.y-50)}
 }
 function drawWall(tx,ty,fade){
