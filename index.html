@@ -1030,7 +1030,7 @@ function drawModIcons(){
   for(const k of e.mods){modGlyph(C,k,x,y);x+=13}}}
 
 // ===== Tester tools: menu, key rebinding, volume, report, version, save safety =====
-const VER='0.8.4-alpha',VERDATE='2026-12-18';
+const VER='0.8.5-alpha',VERDATE='2026-12-18';
 const ERRLOG=[];
 addEventListener('error',e=>{ERRLOG.push((e.message||'error')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));if(ERRLOG.length>20)ERRLOG.shift()});
 addEventListener('unhandledrejection',e=>{ERRLOG.push('promise: '+String(e.reason&&e.reason.message||e.reason));if(ERRLOG.length>20)ERRLOG.shift()});
@@ -1080,7 +1080,7 @@ function menuRender(){
  const tabs=[['main','Menu'],['keys','Controls'],['help','How to play'],['report','Report a problem'],['save','Save']];
  h+=`<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:12px">${tabs.map(([k,n])=>`<button type="button" data-mt="${k}"${menuTab===k?' class="pri"':''}>${n}</button>`).join('')}</div>`;
  if(menuTab==='main'){
-  h+=`<h2>Paused</h2><p>Slagdeep ${VER} (${VERDATE}). Thanks for testing! Use <b>Report a problem</b> to send feedback.</p>`;
+  h+=`<h2>Paused</h2><p>Slagdeep ${VER} (${VERDATE}). Thanks for testing! Use <b>Report a problem</b> to send feedback on GitHub.</p>`;
   h+=`<p>Sound volume: <b id="volV">${VOL}%</b><br><input id="vol" type="range" min="0" max="100" step="5" value="${VOL}" style="width:100%;accent-color:#e8b54a"></p>`;
   h+=`<div class="row" style="gap:8px">${MB('mResume','Resume (Esc)','pri')}</div>`;
  }else if(menuTab==='keys'){
@@ -1097,9 +1097,9 @@ function menuRender(){
 <p><b>Monsters</b> with gold rings are rare, blue are magic. The icons over their health bar are their mods; hover a monster to read them. Red areas on the ground are attacks about to land: step out.</p>
 <p><b>Acts</b>: every 5th floor has a boss, and beating it opens the next town. Waypoints let you return to any floor you reached.</p></div>`;
  }else if(menuTab==='report'){
-  h+=`<h2>Report a problem</h2><p>Write what happened, then press Copy report and paste it to the developer. The report includes your build, floor, stats and any recent errors. It doesn't include anything outside the game.</p>
+  h+=`<h2>Report a problem</h2><p>Write what happened, then press <b>Send on GitHub</b>. It opens a new issue with your note and the game details filled in, and you submit it there (you'll need a free GitHub account). No account? Press Copy report and send the text to the developer. The report includes your build, floor, stats and any recent errors, and nothing from outside the game.</p>
 <textarea id="rpNote" rows="4" style="width:100%;font:inherit;font-size:16px;background:#14100d;color:#eee;border:1px solid #4a3a2c;padding:6px" placeholder="What happened? What did you expect?">${esc(ui.rpNote||'')}</textarea>
-<div class="row" style="gap:8px;margin:8px 0">${MB('rpCopy','Copy report','pri')}<span id="rpMsg" style="color:#7de07d"></span></div>
+<div class="row" style="gap:8px;margin:8px 0">${MB('rpGh','Send on GitHub','pri')}${MB('rpCopy','Copy report')}<span id="rpMsg" style="color:#7de07d"></span></div>
 <textarea id="rpText" rows="8" readonly style="width:100%;font:12px monospace;background:#0c0a08;color:#cdbca6;border:1px solid #3a2f26;padding:6px">${esc(buildReport())}</textarea>`;
  }else if(menuTab==='save'){
   h+=`<h2>Save</h2><p>The game saves on its own in this browser. Copy your save to move it to another browser or to send it along with a report.</p>
@@ -1115,6 +1115,7 @@ function menuRender(){
  c.querySelectorAll('[data-kb]').forEach(b=>b.onclick=()=>{ui.kbWait=b.dataset.kb;menuRender()});
  on('kReset',()=>{KB={};try{localStorage.removeItem('cooked-keys')}catch(e){}kRebuild();if(G)renderBar();menuRender()});
  const note=$('rpNote');if(note)note.oninput=()=>{ui.rpNote=note.value;$('rpText').value=buildReport()};
+ on('rpGh',()=>{reportIssue();$('rpMsg').textContent='Opened GitHub in a new tab.'});
  on('rpCopy',async()=>{const t=buildReport();$('rpText').value=t;try{await navigator.clipboard.writeText(t);$('rpMsg').textContent='Copied.'}catch(e){$('rpText').select();$('rpMsg').textContent='Copy blocked here: select the text below and copy it.'}});
  on('svCopy',async()=>{const t=saveString();try{await navigator.clipboard.writeText(t);$('svMsg').textContent='Save copied.'}catch(e){$('svIn').value=t;$('svIn').select();$('svMsg').textContent='Copy blocked here: the save is in the box below.'}});
  on('svBak',()=>{let s=null;try{s=localStorage.getItem('cooked-v3-bak')}catch(e){}if(!s){$('svMsg').textContent='No previous save found.';return}loadSaveText(s,'svMsg')});
@@ -1627,6 +1628,16 @@ function brandInit(){
  const st=document.querySelector('#start .card h2');if(st&&!st.classList.contains('slogo')){st.className='slogo';st.innerHTML=`${logoSvg(64)}<span class="wm">SLAGDEEP</span><span class="tag">Twenty-five floors down, the Heart Forge waits.</span>`}
 }
 brandInit();
+
+
+// ===== Report a problem -> GitHub issue =====
+const ISSUE_URL='https://github.com/Slagdeep/slagdeep/issues/new';
+function reportIssue(){const note=(ui.rpNote||'').trim();
+ const first=(note.split('\n')[0]||'').slice(0,70);
+ const title=(first||'Feedback')+' ('+VER+(G?', '+(G.cls||'')+' L'+G.lvl+(M&&M.kind==='dun'?', floor '+M.floor:''):'')+')';
+ let rep=buildReport();if(rep.length>5500)rep=rep.slice(0,5500)+'\n…(cut)';
+ const body='**What happened**\n'+(note||'(write here)')+'\n\n<details><summary>Game details (added automatically)</summary>\n\n```\n'+rep+'\n```\n</details>\n';
+ window.open(ISSUE_URL+'?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body),'_blank','noopener')}
 
 // ================= audio =================
 let AC=null,sound=true,noiseBuf=null;
@@ -3583,7 +3594,7 @@ function start(d){setTimeout(cloudInit,0);if(GFX==='perf')setPerf(true);G=load(d
 setInterval(()=>{if(running)save()},10000);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 setTimeout(hudKeys,0);
-window.__g={barCost,tagsOf,floorName,actSetKey,SPRK:()=>SPRK,sellItem,BUYB,bossMods,spawnMini,heroCarry,isMiniF,qLetters,qWhere,wpMark,hudArea,menuLayout,sortBag,MU,CS,muCtx,update,draw,tipShow,introShow,winShow,onbKill,get ui(){return ui},menuOpen,menuClose,buildReport,saveString,loadSaveText,sanitizeSave,kSet,kLogical,get ERRLOG(){return ERRLOG},EAI,BOSSD,actTypes,spawnBoss,get fx(){return fx},BRANDS,MMODS,mastL,mastGain,rollMMods,applyOrb,spawnEnemy,hitEnemy,rollDmg,get zones(){return zones},get G(){return G},get ST(){return ST},GODS,godJoin,godLeave,godS,stars,isBeast,favGain,godOffer,bindSkill,openLeft,killEnemy,hurtPlayer,genTown,enterMap,get P(){return P},get M(){return M},get enemies(){return enemies},goFloor,useSkill,makeItem,newSave,TREE,clsStart,xpNeed,setG(v){G=v},dpsNum,BAL,enHp,enDmg,calc,EN,CLASSES,armRed,evChance,resOf,makeUnique,VAR,genDungeon,get sideParent(){return sideParent},qState,makeQuest,qFill,makeSecret,qById,get drops(){return drops},interact,openCache,makeSetItem,UNIQ,SETS,SK,BASES,AUG,tipHTML,recalc,hurtPlayer,equip,get ST(){return ST},mouse,keys};
+window.__g={reportIssue,barCost,tagsOf,floorName,actSetKey,SPRK:()=>SPRK,sellItem,BUYB,bossMods,spawnMini,heroCarry,isMiniF,qLetters,qWhere,wpMark,hudArea,menuLayout,sortBag,MU,CS,muCtx,update,draw,tipShow,introShow,winShow,onbKill,get ui(){return ui},menuOpen,menuClose,buildReport,saveString,loadSaveText,sanitizeSave,kSet,kLogical,get ERRLOG(){return ERRLOG},EAI,BOSSD,actTypes,spawnBoss,get fx(){return fx},BRANDS,MMODS,mastL,mastGain,rollMMods,applyOrb,spawnEnemy,hitEnemy,rollDmg,get zones(){return zones},get G(){return G},get ST(){return ST},GODS,godJoin,godLeave,godS,stars,isBeast,favGain,godOffer,bindSkill,openLeft,killEnemy,hurtPlayer,genTown,enterMap,get P(){return P},get M(){return M},get enemies(){return enemies},goFloor,useSkill,makeItem,newSave,TREE,clsStart,xpNeed,setG(v){G=v},dpsNum,BAL,enHp,enDmg,calc,EN,CLASSES,armRed,evChance,resOf,makeUnique,VAR,genDungeon,get sideParent(){return sideParent},qState,makeQuest,qFill,makeSecret,qById,get drops(){return drops},interact,openCache,makeSetItem,UNIQ,SETS,SK,BASES,AUG,tipHTML,recalc,hurtPlayer,equip,get ST(){return ST},mouse,keys};
 }
 </script>
 </body></html>
