@@ -1,0 +1,66 @@
+{
+ "skills": {
+  "groundslam": {
+   "m": 1.7
+  },
+  "backstab": {
+   "m": 1.1
+  },
+  "tremor": {
+   "m": 1.9
+  },
+  "rendingwave": {
+   "m": 0.95
+  },
+  "icespear": {
+   "m": 1.25
+  },
+  "spark": {
+   "m": 0.5
+  },
+  "knifestorm": {
+   "m": 0.6
+  },
+  "fanknives": {
+   "m": 0.52
+  },
+  "flurry": {
+   "m": 0.58
+  },
+  "shadowstep": {
+   "m": 1.7
+  }
+ },
+ "raw": [
+  [
+   "fx.push({k:'haz',x:e.x,y:e.y,r:46,t:3.5,T:3.5,el:'fire',dmg:e.dmg*.3,",
+   "fx.push({k:'haz',x:e.x,y:e.y,r:46,t:3.5,T:3.5,el:'fire',dmg:e.dmg*.2,",
+   1
+  ],
+  [
+   "s.life=Math.round(s.life*1.1);s.ev=Math.round((s.ev||0)*1.15)",
+   "s.life=Math.round(s.life*1.2);s.ev=Math.round((s.ev||0)*1.2)",
+   1
+  ],
+  [
+   "Rogues also have 10% more life and 15% more evasion.",
+   "Rogues also have 20% more life and 20% more evasion.",
+   1
+  ],
+  [
+   "if(G.cls==='guardian'&&it&&it.c==='shield')cm=1.6;",
+   "if(G.cls==='guardian'&&it&&it.c==='shield')cm=1.6;else if(G.cls==='guardian'&&it&&(it.c==='mace'||it.c==='sword'))cm*=1.15;if(aff&&G.cls==='rogue'&&it.c==='dagger')cm=1.5;",
+   1
+  ],
+  [
+   "affd:'Daggers deal 35% more damage",
+   "affd:'Daggers deal 50% more damage",
+   1
+  ],
+  [
+   "affd:'Shield skills deal 60% more damage.",
+   "affd:'Shield skills deal 60% more damage, and maces and swords 15% more.",
+   1
+  ]
+ ]
+}
