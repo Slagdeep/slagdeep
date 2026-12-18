@@ -168,6 +168,14 @@ header button.hib:hover .hl{color:#fff}
 .bk.nm .mc{color:#ff7b6b}
 .bk .cd{overflow:hidden}
 .wpleg .qkey{font-size:11px;color:#a89880;margin:-2px 0 6px}
+#hlogo{display:flex;align-items:center;margin-right:8px;filter:drop-shadow(0 0 4px rgba(255,120,40,.35))}
+#hlogo svg{image-rendering:pixelated}
+h2.slogo{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 10px;text-align:center}
+h2.slogo svg{width:72px;height:72px;filter:drop-shadow(0 0 10px rgba(255,120,40,.5))}
+.wm{font:900 60px/1 "CookedPx",sans-serif;letter-spacing:4px;background:linear-gradient(#ffe08a 0%,#ffb04a 35%,#e8602a 62%,#8a2414 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #120c08) drop-shadow(0 0 12px rgba(255,110,40,.45))}
+.slogo .tag{font:400 15px "CookedPx",sans-serif;color:#a89880;letter-spacing:.5px}
+.mlogo{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mlogo .wm{font-size:24px;letter-spacing:2px;filter:drop-shadow(0 2px 0 #120c08)}
 </style></head><body>
 <header><h1>Slagdeep</h1><div class="hloc"><span class="area" id="area">Town</span><span class="hsub" id="hsub"></span></div><div class="hpips" id="hpips" aria-hidden="true"></div><span class="sp"></span><span class="gold" id="hgold">0</span><span class="hsep"></span><button id="bInv" type="button">Inventory (I)</button><button id="bTree" type="button">Passives (P)</button><button id="bGod" type="button">Gods (G)</button><button id="bMast" type="button">Mastery (K)</button><span class="hsep"></span><button id="bMenu" type="button">Menu</button><button id="bRestart" type="button" style="display:none">Restart</button><button id="bMove" type="button" style="display:none">Move: WASD</button><button id="bLf" type="button" style="display:none" title="Loot filter. Hold Alt to show everything.">Loot: all</button><button id="bSnd" style="display:none" type="button">Sound on</button></header>
 <div id="wrap">
@@ -1022,7 +1030,7 @@ function drawModIcons(){
   for(const k of e.mods){modGlyph(C,k,x,y);x+=13}}}
 
 // ===== Tester tools: menu, key rebinding, volume, report, version, save safety =====
-const VER='0.8.3-alpha',VERDATE='2026-12-18';
+const VER='0.8.4-alpha',VERDATE='2026-12-18';
 const ERRLOG=[];
 addEventListener('error',e=>{ERRLOG.push((e.message||'error')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));if(ERRLOG.length>20)ERRLOG.shift()});
 addEventListener('unhandledrejection',e=>{ERRLOG.push('promise: '+String(e.reason&&e.reason.message||e.reason));if(ERRLOG.length>20)ERRLOG.shift()});
@@ -1367,7 +1375,7 @@ function menuLayout(c){hudKeys();
  const tabRow=c.querySelector('.row [data-mt]');if(tabRow)tabRow.parentNode.remove();
  const body=document.createElement('div');body.className='mbody';while(c.firstChild)body.appendChild(c.firstChild);
  const nav=document.createElement('nav');nav.className='mnav';
- nav.innerHTML=`<div class="mtitle">Paused</div>`+MNAV.map(([k,n])=>k==='resume'?`<button type="button" id="mnResume">${n}</button>`:`<button type="button" data-mt="${k}"${menuTab===k?' class="on" aria-current="page"':''}>${n}</button>`).join('')+
+ nav.innerHTML=`<div class="mlogo">${logoSvg(28)}<span class="wm">SLAGDEEP</span></div><div class="mtitle">Paused</div>`+MNAV.map(([k,n])=>k==='resume'?`<button type="button" id="mnResume">${n}</button>`:`<button type="button" data-mt="${k}"${menuTab===k?' class="on" aria-current="page"':''}>${n}</button>`).join('')+
   `<div class="mgrow"></div><button type="button" id="mnRestart" class="mdanger">${Date.now()-rsMenuT<3000?'Click again: new character':'Restart character…'}</button><div class="mver">v${esc(VER.replace('-alpha',' alpha'))} · ${esc(VERDATE)}</div>`;
  c.appendChild(nav);c.appendChild(body);
  if(menuTab==='main'){
@@ -1593,6 +1601,32 @@ function pxSpriteE(e,sz){
  pbctx.save();pbctx.setTransform(1,0,0,1,0,0);pbctx.globalAlpha=1;pbctx.drawImage(c.cv,0,0,c.SW,c.SH,ox-c.ax,oy-c.ay,c.SW,c.SH);pbctx.restore()}
 function sprCap(e,SW,SH,ax,ay,sz){let c=e._sc;if(!c||c.SW!==SW){const cv=document.createElement('canvas');cv.width=SW;cv.height=SH;c=e._sc={cv,g:cv.getContext('2d'),SW,SH}}
  c.ax=ax;c.ay=ay;c.sz=sz;c.g.clearRect(0,0,SW,SH);c.g.drawImage(sprC,0,0,SW,SH,0,0,SW,SH)}
+
+// ===== Slagdeep branding: pixel crucible mark, wordmark, tab icon =====
+PXI.logo=`................
+..kkkkkkkkkkkk..
+.kyyyyffyyyyyyk.
+.kfyffffffffyfk.
+..keeeeeeeeeek..
+..keefeeeeseek..
+..keefeeeeseek..
+...keyeeeeeek...
+...keeeeeeeek...
+....kkeeeekk....
+......kkkk......
+.......kfk......
+.......kyk......
+................
+...kkrrffrrkk...
+..krrrfyyfrrrk..`;
+const LOGOPAL={r:'#b8321e',e:'#6a625c',s:'#4a4440'};
+const logoSvg=sz=>pxSvg('logo',sz,LOGOPAL);
+function brandInit(){
+ try{const svg=logoSvg(64).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');let l=document.querySelector('link[rel="icon"]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(svg)}catch(e){}
+ const h=document.querySelector('header');if(h&&!document.getElementById('hlogo')){const m=document.createElement('span');m.id='hlogo';m.title='Slagdeep';m.innerHTML=logoSvg(26);h.insertBefore(m,h.firstChild)}
+ const st=document.querySelector('#start .card h2');if(st&&!st.classList.contains('slogo')){st.className='slogo';st.innerHTML=`${logoSvg(64)}<span class="wm">SLAGDEEP</span><span class="tag">Twenty-five floors down, the Heart Forge waits.</span>`}
+}
+brandInit();
 
 // ================= audio =================
 let AC=null,sound=true,noiseBuf=null;
